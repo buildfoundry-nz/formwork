@@ -50,6 +50,7 @@ import (
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/pairconsistency"
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/pattern"
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/patterncount"
+	_ "github.com/buildfoundry-nz/formwork/internal/rules/rustscan"
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/setrelation"
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/sqlparse"
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/sqltext"

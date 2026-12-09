@@ -35,12 +35,13 @@ answering "nothing there" to "I cannot look" is a fail-open. Symlinks are never
 followed; refusing is the loud move. Skipped links are named in the census, with
 their reason.
 
-**Rule types — 30 registered** across `internal/rules/`: the declarative core
+**Rule types — 31 registered** across `internal/rules/`: the declarative core
 (`forbidden-pattern`, `required-pattern`, `pattern-count`, `ordering`,
 `file-size`, `file-naming`, `binary-content`, `doc-path-exists`,
 `pair-consistency`, `set-relation`, `baseline`), the built-in analyzers
 (`go/*` ×7 in `goast`, `go/forbidden-type-in-position` in `gotypes` under
-`go vet`, `dart/*` ×5 in `dartscan`, `sql/*` ×4 in `sqlparse` +
+`go vet`, `dart/*` ×5 in `dartscan`, `rust/declared-once` in `rustscan`,
+`sql/*` ×4 in `sqlparse` +
 `sqltext`), and the heavy external-tool pair (`command`, `git-diff`).
 
 **SQL parse-tree path.** Real PostgreSQL grammar via `wasilibs/go-pgquery` (WASM
@@ -200,6 +201,9 @@ they gate `make verify` exactly like this repo's own rules do.
 - **`examples/quickstart/`** — the teaching corpus: five rules, ten fixtures,
   each rule commented to introduce one concept. Keep it small enough to read end
   to end; new coverage belongs in the port corpora.
+- **`examples/rust-support/`** — the Rust preprocessor and declaration-scanner
+  corpus, with live source and fixtures for nested comments, raw strings,
+  generics, where clauses, and macro lookalikes.
 - **`examples/sample-corpus-*`** — five scale corpora set in a generic
   service domain, each with its own `.formwork/`. 4 of the 5
   sample-corpus corpora carry a source tree to check those rules against; the

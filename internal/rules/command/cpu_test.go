@@ -45,29 +45,20 @@ func calibrateBusyLoop(t *testing.T) (int, time.Duration) {
 	return 0, 0
 }
 
-// pairedCPU runs script three times directly and three times through a command
-// rule, interleaved, and returns the middle sample of each. rusage is time on
-// a core, so the next run of one shell loop is not the same cost: one pair
-// missed an 80% bar on linux at 420ms against 574ms (run 43141699089) and on
-// darwin at 336ms against 431ms (run 43751745209), with the child fully
-// charged. The middle of three is what the bar sees. A charge that was never
-// added is still a miss against a loop calibrated to at least 300ms.
-func pairedCPU(t *testing.T, script string) (direct, got time.Duration) {
+// pairedCPURatio interleaves direct and metered executions and returns the
+// median per-pair ratio. Taking medians separately can pair a slow direct window
+// with a fast metered one even when each charge is complete.
+func pairedCPURatio(t *testing.T, script string) (float64, []float64) {
 	t.Helper()
-	const samples = 3
-	ds := make([]time.Duration, samples)
-	gs := make([]time.Duration, samples)
+	const samples = 5
+	ratios := make([]float64, samples)
 	for i := 0; i < samples; i++ {
-		ds[i] = directChildCPU(t, script)
-		gs[i] = commandChildCPU(t, script)
+		direct := directChildCPU(t, script)
+		got := commandChildCPU(t, script)
+		ratios[i] = float64(got) / float64(direct)
 	}
-	return medianDuration(ds), medianDuration(gs)
-}
-
-func medianDuration(samples []time.Duration) time.Duration {
-	s := append([]time.Duration(nil), samples...)
-	sort.Slice(s, func(i, j int) bool { return s[i] < s[j] })
-	return s[len(s)/2]
+	sort.Float64s(ratios)
+	return ratios[len(ratios)/2], ratios
 }
 
 func TestCommandSleepCPUIsNotWall(t *testing.T) {
@@ -84,17 +75,17 @@ func TestCommandSleepCPUIsNotWall(t *testing.T) {
 
 func TestCommandBusyLoopCPUTracksDirectChild(t *testing.T) {
 	n, _ := calibrateBusyLoop(t)
-	direct, got := pairedCPU(t, busyLoop(n))
-	if got < direct*80/100 {
-		t.Fatalf("command CPU = %s, direct child = %s; want at least 80%%", got, direct)
+	ratio, ratios := pairedCPURatio(t, busyLoop(n))
+	if ratio < 0.8 {
+		t.Fatalf("median command/direct CPU ratio = %.3f, want at least 80%%; paired ratios = %v", ratio, ratios)
 	}
 }
 
 func TestCommandWaitedGrandchildCPUIsCharged(t *testing.T) {
 	n, _ := calibrateBusyLoop(t)
 	outer := "sh -c '" + busyLoop(n) + "'"
-	direct, got := pairedCPU(t, outer)
-	if got < direct*80/100 {
-		t.Fatalf("waited grandchild CPU = %s, direct = %s; want at least 80%%", got, direct)
+	ratio, ratios := pairedCPURatio(t, outer)
+	if ratio < 0.8 {
+		t.Fatalf("median waited-grandchild/direct CPU ratio = %.3f, want at least 80%%; paired ratios = %v", ratio, ratios)
 	}
 }

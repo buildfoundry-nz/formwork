@@ -1,0 +1,9 @@
+src/duplicates.rs:1 fn render
+src/duplicates.rs:2 struct Palette
+src/duplicates.rs:3 enum Tone
+src/duplicates.rs:4 trait Convert
+src/duplicates.rs:5 impl Palette
+src/duplicates.rs:6 impl Display for Palette
+src/duplicates.rs:7 type Alias
+src/duplicates.rs:8 const LIMIT
+src/duplicates.rs:9 static NAME

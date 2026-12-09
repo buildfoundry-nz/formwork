@@ -2,6 +2,7 @@ package rxmatch
 
 import (
 	"runtime"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -30,18 +31,7 @@ func TestRegexp2ChargesTheCallingRule(t *testing.T) {
 	calibrated := false
 	for n := 8; n <= 26; n++ {
 		input = strings.Repeat("a", n) + "!"
-		runtime.LockOSThread()
-		before, ok := cputime.Thread()
-		_, matchErr := matcher.re.MatchString(input)
-		after, _ := cputime.Thread()
-		runtime.UnlockOSThread()
-		if !ok {
-			t.Skip("thread CPU clock is unsupported")
-		}
-		if matchErr != nil {
-			t.Fatalf("calibration match at length %d failed: %v", n, matchErr)
-		}
-		direct = after - before
+		direct = regexp2ThreadCPU(t, matcher, input)
 		if direct >= 100*time.Millisecond {
 			calibrated = true
 			break
@@ -53,11 +43,36 @@ func TestRegexp2ChargesTheCallingRule(t *testing.T) {
 	if direct > 700*time.Millisecond {
 		t.Skipf("calibration jumped to %s, too near the match timeout for a stable comparison", direct)
 	}
-	if _, err := matcher.MatchString(input); err != nil {
-		t.Fatal(err)
+
+	ratios := make([]float64, 0, 5)
+	for range 5 {
+		direct = regexp2ThreadCPU(t, matcher, input)
+		before := meter.OffThreadCPU()
+		if _, err := matcher.MatchString(input); err != nil {
+			t.Fatal(err)
+		}
+		metered := meter.OffThreadCPU() - before
+		ratios = append(ratios, float64(metered)/float64(direct))
 	}
-	got := meter.OffThreadCPU()
-	if got < direct*70/100 || got > direct*130/100 {
-		t.Fatalf("metered regexp2 CPU = %s, direct locked-thread CPU = %s; want within 30%%", got, direct)
+	sort.Float64s(ratios)
+	median := ratios[len(ratios)/2]
+	if median < 0.7 || median > 1.3 {
+		t.Fatalf("median metered/direct regexp2 CPU ratio = %.3f, want within 30%%; paired ratios = %v", median, ratios)
 	}
+}
+
+func regexp2ThreadCPU(t *testing.T, matcher pcreMatcher, input string) time.Duration {
+	t.Helper()
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	before, beforeOK := cputime.Thread()
+	_, err := matcher.re.MatchString(input)
+	after, afterOK := cputime.Thread()
+	if !beforeOK || !afterOK {
+		t.Skip("thread CPU clock is unsupported")
+	}
+	if err != nil {
+		t.Fatalf("direct regexp2 match failed: %v", err)
+	}
+	return after - before
 }

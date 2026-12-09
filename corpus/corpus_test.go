@@ -35,6 +35,7 @@ func TestEveryBuiltinRuleTypeIsRegistered(t *testing.T) {
 		"go/call-confined-to-func-name", "go/call-order-in-func",
 		"go/func-line-budget", "go/guard-precedes-call",
 		"go/declared-once", "go/per-func-count-relation",
+		"rust/declared-once",
 		"sql/locking-select-order", "sql/locking-target", "sql/parses",
 		"sql/statement-predicate",
 	} {

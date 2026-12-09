@@ -39,7 +39,7 @@ grammar), and enumerating those exceptions would be a list that itself rots.
 Prose accuracy inside an entry is likewise not mechanically checkable; a
 handful of facts too easy to get wrong are pinned individually.
 
-Counts at the time of writing: **30 rule types, 15 preprocessors.** If your
+Counts at the time of writing: **31 rule types, 16 preprocessors.** If your
 binary reports different numbers, believe your binary and file an issue against
 this document.
 
@@ -249,7 +249,7 @@ are enumerated by the escape-hatch census with their reason.
 
 ## Rule types
 
-30 registered rule types. Parameters below are the strictly-decoded set — an unknown one is
+31 registered rule types. Parameters below are the strictly-decoded set — an unknown one is
 exit 2. Each entry gives what the type asserts, every parameter it decodes, and
 a worked example.
 
@@ -961,6 +961,44 @@ list, so a decision read from anything else is served from a stale build.
     ignore_readers: ["_debugLabel"]
 ```
 
+### Rust analyzers (`internal/rules/rustscan`)
+
+#### `rust/declared-once`
+The Rust form of `go/declared-once`. Each listed top-level declaration is the
+one declaration of its identity across the scope; any second declaration is a
+finding that names the owner. A listed declaration missing from its owner file
+is a finding too, while a listed file outside the scope is not judged.
+Duplicates of unlisted names are not judged.
+
+Declarations are recognized at delimiter depth zero after comments and literal
+contents are blanked. Associated items, nested functions, macro bodies, and
+return-position `impl Trait` are not top-level declarations. Generic arguments
+and where clauses do not change an identity. An inherent impl is listed as
+`impl Type`; a trait impl as `impl Trait for Type`, where trait and type are
+nominal paths such as `crate::fmt::Display` and `crate::Palette`. Names may be
+ordinary ASCII identifiers or raw identifiers such as `r#type`.
+
+| param | meaning |
+|---|---|
+| `declarations` | required: the declarations held to one each |
+| `path` | per declaration: the repository path of the file that owns it |
+| `decl` | per declaration: `fn Name`, `struct Name`, `enum Name`, `trait Name`, `impl Type`, `impl Trait for Type`, `type Name`, `const Name` or `static Name` |
+
+```yaml
+- id: rust-declared-once
+  type: rust/declared-once
+  scope:
+    include: ["**/*.rs"]
+  params:
+    declarations:
+      - path: src/render.rs
+        decl: fn render
+      - path: src/palette.rs
+        decl: struct Palette
+      - path: src/palette.rs
+        decl: impl Display for Palette
+```
+
 ### SQL
 
 Backed by the real PostgreSQL grammar (`libpg_query` compiled to WASM on
@@ -1360,7 +1398,7 @@ runs over everything.
 
 ## Preprocessors
 
-15 registered preprocessors. Declared per rule as `preprocess:`, computed once
+16 registered preprocessors. Declared per rule as `preprocess:`, computed once
 per file and cached, so several rules sharing a variant pay for it once.
 
 | name | what the rule sees |
@@ -1375,6 +1413,7 @@ per file and cached, so several rules sharing a variant pay for it once.
 | `destring-decomment-sh` | shell with both removed |
 | `strings-only-sh` | only shell string contents |
 | `decomment-dart` | Dart with only comments removed; literal text and executable interpolation retained |
+| `decomment-rust` | Rust with comments and string/character literal contents removed |
 | `code-only-dart` | Dart with comments and string contents removed |
 | `comments-only-dart` | only Dart comments |
 | `comments-only-sql` | only SQL comments |
@@ -1392,6 +1431,13 @@ For Dart rules that must retain executable `${...}` interpolation, use
 strings and nested block comments, and removes actual comments inside
 interpolation too. Literal text is deliberately retained; this is not a
 code-only projection. `decomment-go` implements Go quoting, not Dart quoting.
+
+For Rust, `decomment-rust` blanks line and nested block comments, including doc
+comments, and also blanks ordinary/raw string and character literal contents.
+It understands arbitrary raw-string `#` delimiters, byte and C strings, escapes,
+and the distinction between character literals and lifetimes. Delimiters and
+CR/LF positions are retained, so forbidden-pattern rules do not fire on prose
+or literal text and findings keep their original lines.
 
 ---
 

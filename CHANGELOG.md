@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added
+
+- **Rust comment-aware matching and single-home declarations.** The
+  `decomment-rust` preprocessor blanks nested block comments, line/doc comments,
+  and ordinary/raw string and character literal contents while preserving byte
+  offsets and line endings. The `rust/declared-once` rule holds listed `fn`,
+  `struct`, `enum`, `trait`, `impl`, `type`, `const`, and `static` declarations
+  to one owner across the scope, including generic impls with where clauses.
+  Adopting corpora should raise their `engine:` floor to the minor release that
+  first ships these types.
+
 ### Fixed
 
 - **A panicked SQL extraction stays a failure for every other rule on that file.**

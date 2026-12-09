@@ -1,0 +1,33 @@
+rules:
+  - id: rust-no-unwrap-outside-tests
+    type: forbidden-pattern
+    severity: error
+    preprocess: decomment-rust
+    scope:
+      include: ["**/*.rs"]
+      exclude: ["**/tests/**"]
+    params:
+      pattern: '\.unwrap\s*\('
+    cure: "Propagate the error with ? or handle it explicitly. Tests may use unwrap under the test-only scopes."
+    origin: "rust-support-example"
+    tags: [rust]
+
+  - id: rust-declared-once
+    type: rust/declared-once
+    severity: error
+    scope:
+      include: ["**/*.rs"]
+    params:
+      declarations:
+        - {path: src/lib.rs, decl: fn render}
+        - {path: src/lib.rs, decl: struct Palette}
+        - {path: src/lib.rs, decl: enum Tone}
+        - {path: src/lib.rs, decl: trait Convert}
+        - {path: src/lib.rs, decl: impl Palette}
+        - {path: src/lib.rs, decl: impl Display for Palette}
+        - {path: src/lib.rs, decl: type Alias}
+        - {path: src/lib.rs, decl: const LIMIT}
+        - {path: src/lib.rs, decl: static NAME}
+    cure: "Use or extend the declaration in its listed owner file instead of declaring the same identity elsewhere."
+    origin: "rust-support-example"
+    tags: [rust]

@@ -39,7 +39,7 @@ grammar), and enumerating those exceptions would be a list that itself rots.
 Prose accuracy inside an entry is likewise not mechanically checkable; a
 handful of facts too easy to get wrong are pinned individually.
 
-Counts at the time of writing: **31 rule types, 16 preprocessors.** If your
+Counts at the time of writing: **32 rule types, 17 preprocessors.** If your
 binary reports different numbers, believe your binary and file an issue against
 this document.
 
@@ -249,7 +249,7 @@ are enumerated by the escape-hatch census with their reason.
 
 ## Rule types
 
-31 registered rule types. Parameters below are the strictly-decoded set — an unknown one is
+32 registered rule types. Parameters below are the strictly-decoded set — an unknown one is
 exit 2. Each entry gives what the type asserts, every parameter it decodes, and
 a worked example.
 
@@ -999,6 +999,46 @@ ordinary ASCII identifiers or raw identifiers such as `r#type`.
         decl: impl Display for Palette
 ```
 
+### TypeScript analyzers (`internal/rules/typescriptscan`)
+
+#### `typescript/declared-once`
+The TypeScript form of `go/declared-once`. Each listed top-level declaration is
+the one declaration of its identity across the scope; any second declaration is
+a finding that names the owner. A listed declaration missing from its owner file
+is a finding too, while a listed file outside the scope is not judged.
+Duplicates of unlisted names are not judged. Files ending in `.ts`, `.tsx`,
+`.mts`, or `.cts` are scanned.
+
+Declarations are recognized at delimiter depth zero after comments and literal
+contents are blanked. Class and interface members, nested declarations, named
+function/class expressions, and type members are not top-level declarations.
+`export`, `declare`, `default`, `abstract`, and `async` modifiers, generator
+functions, `const enum`, generic arguments, and optional semicolons do not
+change an identity. Each simple name in a multi-declarator variable statement
+counts under its `const`, `let`, or `var` kind. Names are ASCII identifiers,
+including `$` and `_`.
+
+| param | meaning |
+|---|---|
+| `declarations` | required: the declarations held to one each |
+| `path` | per declaration: the repository path of the file that owns it |
+| `decl` | per declaration: `function Name`, `class Name`, `interface Name`, `type Name`, `enum Name`, `namespace Name`, `module Name`, `const Name`, `let Name` or `var Name` |
+
+```yaml
+- id: typescript-declared-once
+  type: typescript/declared-once
+  scope:
+    include: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"]
+  params:
+    declarations:
+      - path: src/render.ts
+        decl: function render
+      - path: src/palette.ts
+        decl: class Palette
+      - path: src/palette.ts
+        decl: interface PaletteOptions
+```
+
 ### SQL
 
 Backed by the real PostgreSQL grammar (`libpg_query` compiled to WASM on
@@ -1398,7 +1438,7 @@ runs over everything.
 
 ## Preprocessors
 
-16 registered preprocessors. Declared per rule as `preprocess:`, computed once
+17 registered preprocessors. Declared per rule as `preprocess:`, computed once
 per file and cached, so several rules sharing a variant pay for it once.
 
 | name | what the rule sees |
@@ -1414,6 +1454,7 @@ per file and cached, so several rules sharing a variant pay for it once.
 | `strings-only-sh` | only shell string contents |
 | `decomment-dart` | Dart with only comments removed; literal text and executable interpolation retained |
 | `decomment-rust` | Rust with comments and string/character literal contents removed |
+| `decomment-typescript` | TypeScript with comments and quoted/template/regular-expression literal contents removed; template interpolation retained |
 | `code-only-dart` | Dart with comments and string contents removed |
 | `comments-only-dart` | only Dart comments |
 | `comments-only-sql` | only SQL comments |
@@ -1438,6 +1479,13 @@ It understands arbitrary raw-string `#` delimiters, byte and C strings, escapes,
 and the distinction between character literals and lifetimes. Delimiters and
 CR/LF positions are retained, so forbidden-pattern rules do not fire on prose
 or literal text and findings keep their original lines.
+
+For TypeScript, `decomment-typescript` blanks line and block comments and the
+contents of single/double-quoted strings, template literals, and regular
+expressions. Template `${...}` interpolation remains executable code, including
+nested templates and comments inside the expression. Regex escapes and
+character classes are recognized, and division is not mistaken for a regex.
+Delimiters and CR/LF positions are retained.
 
 ---
 

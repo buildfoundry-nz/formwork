@@ -253,6 +253,7 @@ import (
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/rustscan"
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/setrelation"
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/sqltext"
+	_ "github.com/buildfoundry-nz/formwork/internal/rules/typescriptscan"
 )
 
 const tag = "[formwork-vacuity-census]"

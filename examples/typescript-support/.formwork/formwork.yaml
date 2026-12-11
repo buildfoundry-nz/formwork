@@ -1,0 +1,9 @@
+version: 1
+
+lanes:
+  pre-commit:
+    all: true
+    cost: fast
+  ci:
+    all: true
+    ci: true

@@ -38,6 +38,7 @@ func TestEveryBuiltinRuleTypeIsRegistered(t *testing.T) {
 		"rust/declared-once",
 		"sql/locking-select-order", "sql/locking-target", "sql/parses",
 		"sql/statement-predicate",
+		"typescript/declared-once",
 	} {
 		if _, ok := corpus.Lookup(name); !ok {
 			t.Errorf("rule type %q is not registered — an analyser importing this "+

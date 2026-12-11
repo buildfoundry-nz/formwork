@@ -130,13 +130,15 @@ formwork/
       goast/               go/ast built-ins
       dartscan/            Dart lexer built-ins
       rustscan/            Rust lexer built-ins
+      typescriptscan/      TypeScript lexer built-ins
       sqltext/             SQL reassembly + statement predicates
       command/             external command escape (toolchain gates)
       fsrules/             file-size, file-naming, binary-content
       gitrules/            diff/commit-range rules
     preprocess/            Go ports of the awk lexers (decomment-go,
                            strings-only-go, destring-sh,
-                           destring-decomment-sh, decomment-rust), unit-tested
+                           destring-decomment-sh, decomment-rust,
+                           decomment-typescript), unit-tested
     exempt/                exemption taxonomy evaluation + staleness detection
     report/                human / JSON / GitHub-annotation renderers
     fixturetest/           `formwork test` runner (want-marker assertions)
@@ -453,6 +455,7 @@ plan, each type table-tested):
 | `dart/ref-after-await` | no unguarded provider access after await in notifier methods |
 | `dart/method-delegates` | methods matching a shape must delegate to a canonical helper |
 | `rust/declared-once` | each listed top-level Rust declaration has one owner across the scope; nominal inherent and trait impl identities ignore generic arguments and where clauses |
+| `typescript/declared-once` | each listed top-level TypeScript declaration has one owner across the scope; modifiers and generic arguments do not change identity, and simple names in multi-declarator variable statements each count |
 
 **Name anchors fail closed.** An analyzer that selects its subject by name —
 `funcs:` on `go/call-order-in-func` and `go/per-func-count-relation`, `method:`

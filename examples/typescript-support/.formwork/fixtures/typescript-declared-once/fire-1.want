@@ -1,0 +1,9 @@
+src/duplicates.ts:1 function render
+src/duplicates.ts:2 class Palette
+src/duplicates.ts:3 interface Tone
+src/duplicates.ts:4 type Alias
+src/duplicates.ts:5 enum Mode
+src/duplicates.ts:6 namespace Convert
+src/duplicates.ts:7 const LIMIT
+src/duplicates.ts:8 let current
+src/duplicates.ts:9 var legacy

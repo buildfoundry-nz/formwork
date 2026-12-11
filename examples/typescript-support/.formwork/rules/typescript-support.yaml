@@ -1,0 +1,33 @@
+rules:
+  - id: typescript-no-explicit-any-outside-tests
+    type: forbidden-pattern
+    severity: error
+    preprocess: decomment-typescript
+    scope:
+      include: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"]
+      exclude: ["**/tests/**"]
+    params:
+      pattern: ':\s*any\b'
+    cure: "Use a precise type or unknown and narrow it. Tests may use any under the test-only scopes."
+    origin: "typescript-support-example"
+    tags: [typescript]
+
+  - id: typescript-declared-once
+    type: typescript/declared-once
+    severity: error
+    scope:
+      include: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"]
+    params:
+      declarations:
+        - {path: src/index.ts, decl: function render}
+        - {path: src/index.ts, decl: class Palette}
+        - {path: src/index.ts, decl: interface Tone}
+        - {path: src/index.ts, decl: type Alias}
+        - {path: src/index.ts, decl: enum Mode}
+        - {path: src/index.ts, decl: namespace Convert}
+        - {path: src/index.ts, decl: const LIMIT}
+        - {path: src/index.ts, decl: let current}
+        - {path: src/index.ts, decl: var legacy}
+    cure: "Use or extend the declaration in its listed owner file instead of declaring the same identity elsewhere."
+    origin: "typescript-support-example"
+    tags: [typescript]

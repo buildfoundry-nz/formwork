@@ -27,6 +27,7 @@ import (
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/setrelation"
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/sqlparse"
 	_ "github.com/buildfoundry-nz/formwork/internal/rules/sqltext"
+	_ "github.com/buildfoundry-nz/formwork/internal/rules/typescriptscan"
 )
 
 // BenchmarkRealTree runs the fast (scan-class) ported rules over the real

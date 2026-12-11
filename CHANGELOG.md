@@ -4,6 +4,15 @@
 
 ### Added
 
+- **TypeScript comment-aware matching and single-home declarations.** The
+  `decomment-typescript` preprocessor blanks comments and quoted, template and
+  regular-expression literal contents while preserving template interpolation,
+  byte offsets and line endings. The `typescript/declared-once` rule holds listed
+  `function`, `class`, `interface`, `type`, `enum`, `namespace`, `module`,
+  `const`, `let`, and `var` declarations to one owner across `.ts`, `.tsx`,
+  `.mts`, and `.cts` files. Adopting corpora should raise their `engine:` floor
+  to the minor release that first ships these types.
+
 - **Rust comment-aware matching and single-home declarations.** The
   `decomment-rust` preprocessor blanks nested block comments, line/doc comments,
   and ordinary/raw string and character literal contents while preserving byte

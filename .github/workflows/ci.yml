@@ -137,20 +137,13 @@ jobs:
           # with setup-go and cache: true since #181.
           - platform: linux
             runner: blacksmith-4vcpu-ubuntu-2404
-          # DARWIN DELIBERATELY STAYS GITHUB-HOSTED. There is no Blacksmith
-          # macOS runner, and the tempting simplification — drop darwin so
-          # everything sits on one runner — is the fail-open this matrix exists
-          # to prevent: GoReleaser publishes darwin tarballs, and a darwin-only
-          # failure must red-gate them rather than ship behind a linux green.
-          # Leaving darwin here is a fine outcome; deleting it is not.
-          #
-          # #17 labeled this leg blacksmith-6vcpu-macos-14 anyway, a runner
-          # that does not exist — every darwin verify since has sat queued
-          # forever, including PR #18's (admin-merged around it) — and its own
-          # CI run was cancelled, so the mislabel never surfaced. Restored to
-          # the GitHub-hosted label this comment describes.
+          # DARWIN USES BLACKSMITH'S MACOS RUNNER so this required leg does not
+          # consume GitHub-hosted minutes. Dropping darwin instead would be the
+          # fail-open this matrix exists to prevent: GoReleaser publishes darwin
+          # tarballs, and a darwin-only failure must red-gate them rather than
+          # ship behind a linux green.
           - platform: darwin
-            runner: macos-15
+            runner: blacksmith-6vcpu-macos-15
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
